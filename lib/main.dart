@@ -1,159 +1,80 @@
-// import 'package:flutter/material.dart';
-// void main(){
-//   runApp(MyApp());
-// }
-
-// class MyApp extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     return MaterialApp(
-//       title: 'Prelim App',
-//       home: HomePage(),
-//       debugShowCheckedModeBanner: false,
-//     );
-//   }
-// }
-
-// // Home Page with Static UI
-// class HomePage extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(
-//         title: Text("Prelim App"),
-//         backgroundColor: Colors.grey[800],
-//       ),
-//       backgroundColor: Colors.grey[300],
-//       body: Center(
-//         child: Padding(
-//           padding: EdgeInsets.all(20),
-//           child: Image(
-//             image: AssetImage('assets/Untitled.jpeg'),
-//           ),
-//         ),
-//       ),
-//      );
-//   }
-// }
-
 import 'package:flutter/material.dart';
+import 'menu_item_card.dart'; // Import the custom widget
 
 void main() {
-  runApp(MyActivityApp());
+  runApp(const MyApp());
 }
 
-class MyActivityApp extends StatelessWidget {
+// Define the signature for the functions that will be passed
+typedef ItemAction = void Function(String itemName, int itemPrice);
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Menu App',
+      theme: ThemeData(primarySwatch: Colors.orange),
+      home: const Menu(),
       debugShowCheckedModeBanner: false,
-      title: 'Activity Demo',
-      theme: ThemeData(primarySwatch: Colors.amber),
-      home: ActivityPage(),
     );
   }
 }
 
-class ActivityPage extends StatelessWidget {
+class Menu extends StatelessWidget {
+  const Menu({super.key});
+
+  final List<Map<String, dynamic>> menuItems = const [
+    {'name': 'hotdog', 'price': 120},
+    {'name': 'Cheeseburger', 'price': 150},
+    {'name': 'Salad', 'price': 100},
+    {'name': 'Chicken', 'price': 180},
+  ];
+
+  // Function 1: Handles the selection action (for the card tap)
+  void showSelectionDetails(BuildContext context, String name, int price) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('You selected $name – ₱$price.'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  // Function 2: Handles the ordering action (for the button press)
+  void handleOrder(BuildContext context, String name, int price) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('You ordered $name!'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Activity"),
-        backgroundColor: Colors.amber,
-        actions: [
-          Tooltip(
-            message: "Search",
-            child: IconButton(
-              icon: Icon(Icons.search),
-              onPressed: () {},
-            ),
-          ),
-          Tooltip(
-            message: "Notifications",
-            child: IconButton(
-              icon: Icon(Icons.notifications),
-              onPressed: () {},
-            ),
-          ),
-        ],
+        title: const Text('Restaurant Menu'),
       ),
-      body: SingleChildScrollView(
-        child: Center(
-          child: Column(
-            children: [
-              SizedBox(height: 20),
-              Text(
-                "Hello Flutter!",
-                style: TextStyle(color: Colors.blue, fontSize: 22),
-              ),
-              SizedBox(height: 20),
-              Image.asset(
-                'assets/acti.jpg',
-                height: 150,
-              ),
-              SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Tooltip(
-                    message: "Edit",
-                    child: ElevatedButton.icon(
-                      icon: Icon(Icons.edit, color: Colors.white),
-                      label: Text("Edit"),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-                      ),
-                      onPressed: () {},
-                    ),
-                  ),
-                  SizedBox(width: 15),
-                  Tooltip(
-                    message: "Delete",
-                    child: ElevatedButton.icon(
-                      icon: Icon(Icons.delete, color: Colors.white),
-                      label: Text("Delete"),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
-                      ),
-                      onPressed: () {},
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 20),
-            ],
-          ),
-        ),
-      ),
-      bottomNavigationBar: BottomAppBar(
-        color: Colors.amber,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            Tooltip(
-              message: "App",
-              child: IconButton(
-                icon: Icon(Icons.apps),
-                onPressed: () {},
-              ),
-            ),
-            Tooltip(
-              message: "Home",
-              child: IconButton(
-                icon: Icon(Icons.home),
-                onPressed: () {},
-              ),
-            ),
-            Tooltip(
-              message: "Settings",
-              child: IconButton(
-                icon: Icon(Icons.settings),
-                onPressed: () {},
-              ),
-            ),
-          ],
-        ),
+      body: ListView.builder(
+        itemCount: menuItems.length,
+        itemBuilder: (context, index) {
+          final item = menuItems[index];
+
+          // Passing the concrete functions to the custom widget parameters
+          return MenuItemCard(
+            itemName: item['name'] as String,
+            itemPrice: item['price'] as int,
+            
+            // Pass the function for card tap
+            onTapAction: (name, price) => showSelectionDetails(context, name, price), 
+            
+            // Pass the function for button press
+            onOrderAction: (name, price) => handleOrder(context, name, price),          
+          );
+        },
       ),
     );
   }
